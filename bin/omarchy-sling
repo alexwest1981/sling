@@ -2429,7 +2429,10 @@ def cmd_selftest(abuse=False):
         _vfs = lambda **kw: type("vfs", (), kw)   # noqa: E731 — en statvfs i miniatyr
         # Katalogen ges explicit: sviten ska inte röra (eller förutsätta) användarens
         # ~/Downloads/Sling för att pröva en regel.
-        _här = os.path.dirname(os.path.abspath(__file__))
+        # realpath, inte abspath: skriptet körs ofta via symlinken i ~/.local/bin, och
+        # då pekar __file__ på symlinken — panelen och README ligger i pluginmappen
+        # (mätt: tre falska fel när sviten startades från ~/.local/bin).
+        _här = os.path.dirname(os.path.realpath(__file__))
         check("ett filsystem utan fasta inoder stänger inte dörren (btrfs)",
               utrymme_slut(0, katalog=_här, vfs=_vfs(f_files=0, f_ffree=0)) is False)
         check("för få fria inoder vägrar kroppen",
@@ -2445,7 +2448,7 @@ def cmd_selftest(abuse=False):
         # Panelen ligger ett steg upp i plugin-mappen (BarWidget.qml + bin/omarchy-sling),
         # men en kopia av skriptet kan ligga i samma katalog som filen. Båda letas upp, så
         # kontrollen mäter layouten i stället för att gissa en sökväg.
-        _här_under = os.path.dirname(os.path.abspath(__file__))
+        _här_under = os.path.dirname(os.path.realpath(__file__))
         qml_väg = next((p for p in (os.path.join(os.path.dirname(_här_under), "BarWidget.qml"),
                                     os.path.join(_här_under, "BarWidget.qml"))
                         if os.path.exists(p)), "")
